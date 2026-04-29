@@ -183,12 +183,12 @@
 
 const activities = {
   rebecca: {
-    mon: { badge:"⚠️ Spanish 4:30 + Swim 6:30", type:"warning", note:"Only 30 min after school before Spanish — tiny snack only. Chocolate milk packed in swim bag for straight after pool." },
+    mon: { badge:"⚠️ Spanish 4:30 + Swim 6:30", type:"warning", note:"Only 30 min after school before Spanish — tiny snack only. She grabs something at the pool shop after swim (fruit, Pirate Booty, etc.) — dinner is close anyway." },
     tue: { badge:"🏊 Swim 7:15pm", type:"high", note:"3 hrs before pool — her best window all week. Can eat a proper snack here." },
     wed: { badge:"🏊 Swim 6:30pm", type:"high", note:"2.5 hrs to digest. Good pre-swim snack, nothing too heavy or fatty." },
     thu: { badge:"🎹 Piano · No swim", type:"rest", note:"No swim today — lightest snack of her week, no timing pressure at all." },
     fri: { badge:"😊 Free day", type:"rest", note:"No activities. Most relaxed snack day. Friday treat!" },
-    sat: { badge:"🏊 Swim 10am", type:"high", note:"Morning swim — light snack ~8:30am, then chocolate milk + yogurt straight after." },
+    sat: { badge:"🏊 Swim 10am", type:"high", note:"Morning swim — light snack ~8:30am. She grabs something at the pool shop after. Yogurt when she gets home covers recovery — dinner follows soon." },
   },
   santiago: {
     mon: { badge:"🎾 Tennis · Home 5pm", type:"medium", note:"Tennis already done when he arrives home. 6.5 hrs since lunch — eat a proper recovery snack." },
@@ -225,16 +225,16 @@ const dayNotes = {
 const snacks = {
   rebecca: {
     mon:[
-      {items:["Banana + 4–5 crackers","Water only"], topup:["Chocolate milk in swim bag (drink right after pool)"]},
-      {items:["Banana + 4–5 crackers","Water only"], topup:["Chocolate milk in swim bag (drink right after pool)"]},
-      {items:["Banana + small Larabar","Water only"], topup:["Chocolate milk in swim bag (drink right after pool)"]},
-      {items:["Banana + 4–5 crackers","Water only"], topup:["Chocolate milk in swim bag (drink right after pool)"]},
+      {items:["Banana + 4–5 crackers","Water only"], topup:["Pool shop snack — fruit, Pirate Booty, or whatever she fancies 🏊"]},
+      {items:["Banana + 4–5 crackers","Water only"], topup:["Pool shop snack — fruit, Pirate Booty, or whatever she fancies 🏊"]},
+      {items:["Banana + small Larabar","Water only"], topup:["Pool shop snack — fruit, Pirate Booty, or whatever she fancies 🏊"]},
+      {items:["Banana + 4–5 crackers","Water only"], topup:["Pool shop snack — fruit, Pirate Booty, or whatever she fancies 🏊"]},
     ],
     tue:[
       {items:["PB on rice cakes ×2","Banana + string cheese","Water"]},
       {items:["Greek yogurt + granola + banana","Handful of crackers","Water"]},
       {items:["Whole grain toast + peanut butter","Apple slices + string cheese","Water"]},
-      {items:["Rice cakes + almond butter","Grapes + string cheese","Water"]},
+      {items:["Rice cakes + almond butter","Apple slices + string cheese","Water"]},
     ],
     wed:[
       {items:["Greek yogurt + honey + banana","Handful of whole grain crackers","Water"]},
@@ -246,7 +246,7 @@ const snacks = {
       {items:["Greek yogurt + honey + blueberries","Handful of crackers"]},
       {items:["Apple slices + peanut butter","String cheese"]},
       {items:["Greek yogurt + granola + strawberries","Rice cake"]},
-      {items:["Whole grain crackers + hummus","Grapes"]},
+      {items:["Whole grain crackers + hummus","Mandarin or apple"]},
     ],
     fri:[
       {items:["Apple slices + peanut butter","String cheese","Milk chocolate squares or gummies 🍫"]},
@@ -255,10 +255,10 @@ const snacks = {
       {items:["Whole grain crackers + peanut butter","Banana","Milk chocolate squares or gummies 🍫"]},
     ],
     sat:[
-      {items:["Banana + small handful crackers (~8:30am)","Water"], topup:["Chocolate milk right after swim","Greek yogurt + granola within 30 min"]},
-      {items:["Rice cake + PB (~8:30am)","Water"], topup:["Chocolate milk right after swim","Banana + string cheese within 30 min"]},
-      {items:["Banana + crackers (~8:30am)","Water"], topup:["Chocolate milk right after swim","Greek yogurt + honey + blueberries"]},
-      {items:["Small Larabar (~8:30am)","Water"], topup:["Chocolate milk right after swim","Greek yogurt + granola + banana"]},
+      {items:["Banana + small handful crackers (~8:30am)","Water"], topup:["Pool shop snack (fruit or Pirate Booty)","Greek yogurt + granola when home"]},
+      {items:["Rice cake + PB (~8:30am)","Water"], topup:["Pool shop snack (fruit or Pirate Booty)","Banana + string cheese when home"]},
+      {items:["Banana + crackers (~8:30am)","Water"], topup:["Pool shop snack (fruit or Pirate Booty)","Greek yogurt + honey + blueberries when home"]},
+      {items:["Small Larabar (~8:30am)","Water"], topup:["Pool shop snack (fruit or Pirate Booty)","Greek yogurt + granola + banana when home"]},
     ],
   },
   santiago: {
@@ -266,7 +266,7 @@ const snacks = {
       {items:["2 hard-boiled eggs + whole grain toast","Apple","Glass of milk"]},
       {items:["Turkey & cheese roll-ups (2–3)","Whole grain crackers","Orange + yogurt"]},
       {items:["Peanut butter + whole grain toast","Banana","Glass of milk"]},
-      {items:["Cottage cheese + fruit","Whole grain crackers","String cheese"]},
+      {items:["Philadelphia cream cheese + whole grain crackers","Apple slices","String cheese"]},
     ],
     tue:[
       {items:["Turkey & cheese roll-ups (3–4)","Whole grain crackers + PB","Banana + glass of milk"], topup:["Banana or apple at ~5pm"]},
@@ -277,7 +277,7 @@ const snacks = {
     wed:[
       {items:["Turkey & cheese roll-ups (2–3)","Whole grain crackers + orange","String cheese"]},
       {items:["2 hard-boiled eggs + whole grain crackers","Apple + peanut butter","Yogurt"]},
-      {items:["Cottage cheese + fruit + crackers","Glass of milk"]},
+      {items:["Philadelphia cream cheese + whole grain crackers","Banana","Glass of milk"]},
       {items:["Turkey & cheese roll-ups (2–3)","Banana","Whole grain crackers + hummus"]},
     ],
     thu:[
@@ -296,7 +296,7 @@ const snacks = {
       {items:["Eggs or avocado toast if someone's cooking","Fruit + yogurt","Free pick — rest day"]},
       {items:["Greek yogurt + granola + banana","Free pick from shelf"]},
       {items:["Fruit + string cheese","Larabar if hungry (no coconut)"]},
-      {items:["Cottage cheese + fruit","Whole grain crackers — free choice day"]},
+      {items:["Philadelphia cream cheese + whole grain crackers","Apple or banana — free choice day"]},
     ],
   },
   benjamin: {
@@ -304,7 +304,7 @@ const snacks = {
       {items:["Walnuts + milk choc squares","Apple or blueberries","Greek yogurt"]},
       {items:["Almond butter + whole grain crackers","Banana","String cheese"]},
       {items:["Walnuts + milk choc squares","Orange","Greek yogurt + honey"]},
-      {items:["Peanut butter + rice cakes","Grapes","Small handful mixed nuts"]},
+      {items:["Peanut butter + rice cakes","Apple slices","Small handful mixed nuts"]},
     ],
     tue:[
       {items:["Whole grain crackers + almond butter","Banana","String cheese"]},
@@ -313,19 +313,19 @@ const snacks = {
       {items:["Whole grain crackers + peanut butter","Orange","String cheese"]},
     ],
     wed:[
-      {items:["Hummus + whole grain pita","Baby carrots + cucumber","Small piece of cheese"]},
+      {items:["Philadelphia cream cheese + whole grain crackers","Apple slices or strawberries","Glass of water"]},
       {items:["Walnuts + milk choc squares","Blueberries","Greek yogurt"]},
       {items:["Almond butter + whole grain crackers","Apple slices","String cheese"]},
-      {items:["Hummus + pita + veggies","Orange","Greek yogurt"]},
+      {items:["Philadelphia cream cheese + whole grain crackers","Orange","Banana"]},
     ],
     thu:[
       {items:["Greek yogurt + granola + banana","Walnuts"]},
       {items:["Whole grain crackers + almond butter","Apple","String cheese"]},
-      {items:["Hummus + pita + baby carrots","Small piece of cheese"]},
-      {items:["Walnuts + milk choc squares","Grapes","Greek yogurt + honey"]},
+      {items:["Philadelphia cream cheese + whole grain crackers","Baby carrots or apple slices"]},
+      {items:["Walnuts + milk choc squares","Mandarin","Greek yogurt + honey"]},
     ],
     fri:[
-      {items:["Whole grain crackers + hummus","Orange or grapes","Milk chocolate squares or gummies 🍫"]},
+      {items:["Whole grain crackers + hummus","Orange or mandarin","Milk chocolate squares or gummies 🍫"]},
       {items:["Apple slices + peanut butter","String cheese","Milk chocolate squares or gummies 🍫"]},
       {items:["Rice cakes + almond butter","Banana","Milk chocolate squares or gummies 🍫"]},
       {items:["Greek yogurt + granola + berries","Milk chocolate squares or gummies 🍫"]},
@@ -334,29 +334,29 @@ const snacks = {
       {items:["Walnuts + milk choc squares + orange"]},
       {items:["Almond butter + whole grain crackers","Apple","Greek yogurt"]},
       {items:["Walnuts + milk choc squares","Blueberries","String cheese"]},
-      {items:["Hummus + pita + veggies","Small piece of cheese","Banana"]},
+      {items:["Philadelphia cream cheese + whole grain crackers","Small piece of cheese","Banana"]},
     ],
   },
 };
 
 const prepNotes = {
   mon:[
-    ["Banana + crackers ready for Rebecca at 4pm sharp","Pack chocolate milk in her swim bag before Spanish","Walnuts + choc + fruit for Benjamin (4pm)","Peel eggs + toast + milk ready for Santiago (5pm)"],
-    ["Same as W1 — banana + crackers for Rebecca at 4pm","Chocolate milk packed in swim bag","Set out crackers + almond butter for Benjamin","Roll-ups + crackers + fruit ready for Santiago (5pm)"],
-    ["Banana + Larabar for Rebecca — she grabs at 4pm","Chocolate milk in swim bag","Walnuts + choc + orange for Benjamin (4pm)","PB toast + banana + milk ready for Santiago (5pm)"],
-    ["Banana + crackers for Rebecca at 4pm","Chocolate milk in swim bag","PB rice cakes + grapes for Benjamin (4pm)","Cottage cheese + fruit + crackers ready for Santiago (5pm)"],
+    ["Banana + crackers ready for Rebecca at 4pm sharp","Walnuts + choc + fruit for Benjamin (4pm)","Peel eggs + toast + milk ready for Santiago (5pm)"],
+    ["Same as W1 — banana + crackers for Rebecca at 4pm","Set out crackers + almond butter for Benjamin","Roll-ups + crackers + fruit ready for Santiago (5pm)"],
+    ["Banana + Larabar for Rebecca — she grabs at 4pm","Walnuts + choc + orange for Benjamin (4pm)","PB toast + banana + milk ready for Santiago (5pm)"],
+    ["Banana + crackers for Rebecca at 4pm","PB rice cakes + apple for Benjamin (4pm)","Philadelphia + crackers + apple ready for Santiago (5pm)"],
   ],
   tue:[
     ["Rice cakes + PB + banana + string cheese for Rebecca (4pm)","Roll-ups + crackers + PB + milk for Santiago (3pm)","Leave banana on counter — Santiago grabs at 5pm","Crackers + almond butter + banana for Benjamin (4pm)"],
     ["Yogurt + granola + banana + crackers for Rebecca (4pm)","Peel eggs + toast + apple + milk for Santiago (3pm)","Leave Larabar on counter for Santiago 5pm top-up","Hummus + pita + apple + nuts for Benjamin (4pm)"],
     ["Toast + PB + apple + string cheese for Rebecca (4pm)","Roll-ups + banana + crackers + yogurt for Santiago (3pm)","Leave apple on counter for Santiago 5pm top-up","Yogurt + granola + banana + walnuts for Benjamin (4pm)"],
-    ["Rice cakes + almond butter + grapes + cheese for Rebecca (4pm)","PB toast × 2 + banana + milk for Santiago (3pm)","Leave Larabar on counter for Santiago 5pm top-up","Crackers + PB + orange + string cheese for Benjamin (4pm)"],
+    ["Rice cakes + almond butter + apple + cheese for Rebecca (4pm)","PB toast × 2 + banana + milk for Santiago (3pm)","Leave Larabar on counter for Santiago 5pm top-up","Crackers + PB + orange + string cheese for Benjamin (4pm)"],
   ],
   wed:[
-    ["Yogurt + honey + banana + crackers for Rebecca (4pm)","Hummus + pita + veggies + cheese for Benjamin (4pm)","Roll-ups + crackers + orange for Santiago (5pm — leave ready)"],
+    ["Yogurt + honey + banana + crackers for Rebecca (4pm)","Philadelphia + crackers + apple for Benjamin (4pm)","Roll-ups + crackers + orange for Santiago (5pm — leave ready)"],
     ["Rice cakes + PB + orange + string cheese for Rebecca (4pm)","Walnuts + choc + blueberries + yogurt for Benjamin (4pm)","Peel eggs + crackers + apple + yogurt for Santiago (5pm — leave ready)"],
-    ["Crackers + PB + banana for Rebecca (4pm)","Crackers + almond butter + apple + string cheese for Benjamin (4pm)","Cottage cheese + fruit + crackers for Santiago (5pm — leave ready)"],
-    ["Yogurt + granola + blueberries + crackers for Rebecca (4pm)","Hummus + pita + veggies + yogurt for Benjamin (4pm)","Roll-ups + banana + hummus for Santiago (5pm — leave ready)"],
+    ["Crackers + PB + banana for Rebecca (4pm)","Crackers + almond butter + apple + string cheese for Benjamin (4pm)","Philadelphia + crackers + banana for Santiago (5pm — leave ready)"],
+    ["Yogurt + granola + blueberries + crackers for Rebecca (4pm)","Philadelphia + crackers + orange for Benjamin (4pm)","Roll-ups + banana + crackers for Santiago (5pm — leave ready)"],
   ],
   thu:[
     ["Yogurt + toppings for Rebecca + Benjamin together","Peel 2 eggs + toast + banana + PB for Santiago (3pm)","Leave apple/Larabar on counter for Santiago 5pm top-up"],
@@ -371,49 +371,49 @@ const prepNotes = {
     ["Crackers + PB + banana + treat for Rebecca","Yogurt + granola + berries + treat for Benjamin","Yogurt + granola + Larabar + treat for Santiago (5pm)","🛒 Restock snack basket tonight!"],
   ],
   sat:[
-    ["Banana + crackers for Rebecca before swim (8:30am)","Chocolate milk + yogurt + granola ready for Rebecca after swim","Walnuts + choc + orange for Benjamin before training","Santiago — free choice from fridge shelf","🥚 Boil 8–10 eggs for the week ahead"],
-    ["Rice cake + PB for Rebecca before swim","Choc milk + banana + string cheese ready for after","Crackers + almond butter + apple + yogurt for Benjamin","Santiago — free choice","🥚 Boil eggs + wash + portion fruit for the week"],
-    ["Banana + crackers for Rebecca before swim","Choc milk + yogurt + honey + blueberries after","Walnuts + choc + blueberries + string cheese for Benjamin","Santiago — Larabar or fruit from shelf","🥚 Boil eggs + portion nuts into cups"],
-    ["Larabar for Rebecca before swim","Choc milk + yogurt + granola + banana after","Hummus + pita + veggies + cheese for Benjamin","Santiago — cottage cheese or yogurt","🥚 Boil eggs + restock all pantry items"],
+    ["Banana + crackers for Rebecca before swim (8:30am)","Yogurt + granola ready for Rebecca when she gets home","Walnuts + choc + orange for Benjamin before training","Santiago — free choice from fridge shelf","🥚 Boil 8–10 eggs for the week ahead"],
+    ["Rice cake + PB for Rebecca before swim","Banana + string cheese ready for Rebecca when she gets home","Crackers + almond butter + apple + yogurt for Benjamin","Santiago — free choice","🥚 Boil eggs + wash + portion fruit for the week"],
+    ["Banana + crackers for Rebecca before swim","Yogurt + honey + blueberries ready for Rebecca when home","Walnuts + choc + blueberries + string cheese for Benjamin","Santiago — Larabar or fruit from shelf","🥚 Boil eggs + portion nuts into cups"],
+    ["Larabar for Rebecca before swim","Yogurt + granola + banana ready for Rebecca when home","Philadelphia + crackers + cheese for Benjamin","Santiago — Philadelphia on crackers or yogurt","🥚 Boil eggs + restock all pantry items"],
   ],
 };
 
 const shopping = [
   {
     label:"Week 1",
-    fresh:["Bananas × 2 bunches","Apples × 6","Oranges × 4","Blueberries × 1 pint","Grapes × 1 bag","Baby carrots × 1 bag","Cucumber × 1","Lemon × 1"],
-    dairy:["Greek yogurt × 8–10 cups","String cheese × 1 pack (12)","Eggs × 1 dozen","Chocolate milk cartons × 4–5","Milk × as needed","Cottage cheese × 1 tub"],
+    fresh:["Bananas × 2 bunches","Apples × 6","Mandarins or oranges × 4–5","Blueberries × 1 pint","Baby carrots × 1 bag","Cucumber × 1","Lemon × 1"],
+    dairy:["Greek yogurt × 8–10 cups","String cheese × 1 pack (12)","Eggs × 1 dozen","Milk × as needed"],
     pantry:["Whole grain crackers × 1 box","Rice cakes × 1 pack","Whole grain pita × 1 pack","Whole grain bread × 1 loaf","Granola × 1 bag","Honey × 1 jar"],
     nuts:["Walnuts × 1 bag","Mixed nuts × 1 bag","Peanut butter × 1 jar","Almond butter × 1 jar"],
     treats:["Larabars × 6–8 mixed (no coconut for Santiago)","Milk chocolate bar × 2","Gummy bears × 1 bag"],
-    fridge:["Deli turkey sliced × 200g","Sliced cheese × 1 pack","Hummus × 2 tubs"],
+    fridge:["Deli turkey sliced × 200g","Sliced cheese × 1 pack","Hummus × 1 tub","Philadelphia cream cheese × 1–2 packs"],
   },
   {
     label:"Week 2",
-    fresh:["Bananas × 2 bunches","Apples × 6","Oranges × 5","Strawberries × 1 punnet","Grapes × 1 bag","Baby carrots × 1 bag","Cucumber × 1"],
-    dairy:["Greek yogurt × 8–10 cups","String cheese × 1 pack (12)","Eggs × 1 dozen","Chocolate milk cartons × 4–5","Milk × as needed","Cottage cheese × 1 tub"],
+    fresh:["Bananas × 2 bunches","Apples × 6","Mandarins or oranges × 5","Strawberries × 1 punnet","Baby carrots × 1 bag","Cucumber × 1"],
+    dairy:["Greek yogurt × 8–10 cups","String cheese × 1 pack (12)","Eggs × 1 dozen","Milk × as needed"],
     pantry:["Whole grain crackers × 1 box","Whole grain pita × 1 pack","Whole grain bread × 1 loaf","Granola × top up if needed","Rice cakes × top up"],
     nuts:["Peanut butter × top up","Almond butter × top up","Walnuts × top up","Mixed nuts × top up"],
     treats:["Larabars × 6–8 mixed (no coconut for Santiago)","Milk chocolate bar × 2","Gummy bears × top up"],
-    fridge:["Deli turkey sliced × 200g","Sliced cheese × 1 pack","Hummus × 2 tubs"],
+    fridge:["Deli turkey sliced × 200g","Sliced cheese × 1 pack","Hummus × 1 tub","Philadelphia cream cheese × 1–2 packs"],
   },
   {
     label:"Week 3",
-    fresh:["Bananas × 2 bunches","Apples × 5","Oranges × 4","Blueberries × 1 pint","Grapes × 1 bag","Baby carrots × 1 bag","Cucumber × 1"],
-    dairy:["Greek yogurt × 8–10 cups","String cheese × 1 pack (12)","Eggs × 1 dozen","Chocolate milk cartons × 4–5","Milk × as needed"],
+    fresh:["Bananas × 2 bunches","Apples × 5","Mandarins or oranges × 4–5","Blueberries × 1 pint","Baby carrots × 1 bag","Cucumber × 1"],
+    dairy:["Greek yogurt × 8–10 cups","String cheese × 1 pack (12)","Eggs × 1 dozen","Milk × as needed"],
     pantry:["Whole grain crackers × 1 box","Whole grain pita × 1 pack","Whole grain bread × 1 loaf","Granola × top up","Rice cakes × top up","Honey × top up"],
     nuts:["Walnuts × top up","Mixed nuts × 1 bag","Peanut butter × top up","Almond butter × top up"],
     treats:["Larabars × 6–8 mixed (no coconut for Santiago)","Milk chocolate bar × 2","Gummy bears × top up"],
-    fridge:["Deli turkey sliced × 250g","Sliced cheese × 1 pack","Hummus × 2 tubs","Cottage cheese × 1 tub"],
+    fridge:["Deli turkey sliced × 250g","Sliced cheese × 1 pack","Hummus × 1 tub","Philadelphia cream cheese × 1–2 packs"],
   },
   {
     label:"Week 4",
-    fresh:["Bananas × 2 bunches","Apples × 6","Oranges × 4","Blueberries × 1 pint","Grapes × 1 bag","Baby carrots × 1 bag"],
-    dairy:["Greek yogurt × 8–10 cups","String cheese × 1 pack (12)","Eggs × 1 dozen","Chocolate milk cartons × 4–5","Milk × as needed"],
+    fresh:["Bananas × 2 bunches","Apples × 6","Mandarins or oranges × 4–5","Blueberries × 1 pint","Baby carrots × 1 bag"],
+    dairy:["Greek yogurt × 8–10 cups","String cheese × 1 pack (12)","Eggs × 1 dozen","Milk × as needed"],
     pantry:["Whole grain crackers × 1 box","Rice cakes × 1 pack","Whole grain pita × 1 pack","Whole grain bread × 1 loaf","Granola × 1 bag"],
     nuts:["Walnuts × top up","Peanut butter × 1 jar","Almond butter × top up"],
     treats:["Larabars × 6–8 mixed (no coconut for Santiago)","Milk chocolate bar × 2","Gummy bears × 1 bag"],
-    fridge:["Deli turkey sliced × 200g","Sliced cheese × 1 pack","Hummus × 2 tubs"],
+    fridge:["Deli turkey sliced × 200g","Sliced cheese × 1 pack","Hummus × 1 tub","Philadelphia cream cheese × 1–2 packs"],
   },
 ];
 
@@ -484,7 +484,7 @@ const kidMeta = {
 
 function renderDay(w, day) {
   const isAlert = day==='mon';
-  const alertHtml = isAlert ? `<div class="alert-bar">⚠️ <strong>Rebecca's Monday is tight:</strong> Home 4pm → Spanish 4:30–6pm → Swim 6:30pm. Banana + crackers only before Spanish. Chocolate milk packed in her swim bag for right after the pool.</div>` : '';
+  const alertHtml = isAlert ? `<div class="alert-bar">⚠️ <strong>Rebecca's Monday is tight:</strong> Home 4pm → Spanish 4:30–6pm → Swim 6:30pm. Banana + crackers only before Spanish. She grabs something at the pool shop after swim — fruit or Pirate Booty. Yogurt when home covers the rest.</div>` : '';
 
   const prepList = prepNotes[day][w].map(n=>`<li>${n}</li>`).join('');
 
@@ -539,7 +539,7 @@ function renderShopping(w) {
       <ul class="shop-notes-list">
         <li>Santiago: check all Larabar flavors — no coconut (avoid Coconut Cream Pie)</li>
         <li>Benjamin: no eggs — his snacks are egg-free throughout</li>
-        <li>Chocolate milk: small individual cartons work best for Rebecca's swim bag</li>
+        
         <li>Deli turkey goes fast (Santiago roll-ups Tue + Wed + Thu) — check mid-week</li>
         <li>Walnuts last 2–3 weeks — buy in bulk, store in airtight container</li>
         <li>Larabars: buy variety mix first, then bulk order the flavors they like</li>
