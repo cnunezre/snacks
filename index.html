@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Snack Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf6f0; --warm-white: #fff9f2; --ink: #1a1410; --ink-light: #5a4e44;
+    --accent-coral: #e8533a; --accent-gold: #c9962a;
+    --rebecca: #d4607a; --santiago: #3a6b8a; --benjamin: #5a7a5c;
+    --border: #e8ddd0;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--cream); font-family:'DM Sans',sans-serif; color:var(--ink); padding-bottom:60px; }
+
+  /* HEADER */
+  .header { background:var(--ink); color:var(--cream); padding:40px 40px 36px; position:relative; overflow:hidden; }
+  .header::before { content:''; position:absolute; top:-60px; right:-60px; width:260px; height:260px; border-radius:50%; background:var(--accent-coral); opacity:.12; }
+  .header::after  { content:''; position:absolute; bottom:-40px; left:32%; width:160px; height:160px; border-radius:50%; background:var(--accent-gold); opacity:.10; }
+  .header-inner { max-width:980px; margin:0 auto; position:relative; z-index:1; }
+  .header-label { font-size:11px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:var(--accent-gold); margin-bottom:10px; }
+  .header h1 { font-family:'Playfair Display',serif; font-size:clamp(28px,4vw,46px); font-weight:900; line-height:1.05; margin-bottom:14px; }
+  .header-sub { font-size:13px; color:#a89e94; font-weight:300; max-width:500px; line-height:1.6; }
+  .kid-pills { display:flex; gap:10px; flex-wrap:wrap; margin-top:24px; }
+  .kid-pill { display:flex; align-items:center; gap:7px; padding:5px 13px; border-radius:24px; border:1.5px solid rgba(255,255,255,0.15); font-size:11.5px; font-weight:500; }
+  .kid-pill-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .allergy-note { margin-top:16px; font-size:11.5px; color:#c8a070; background:rgba(255,255,255,0.06); padding:8px 14px; border-radius:8px; display:inline-block; }
+
+  /* WEEK SELECTOR */
+  .week-selector { max-width:980px; margin:28px auto 0; padding:0 40px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .week-label { font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--ink-light); margin-right:4px; }
+  .week-btn { padding:8px 20px; font-size:13px; font-weight:600; cursor:pointer; border:1.5px solid var(--border); background:var(--warm-white); color:var(--ink-light); border-radius:24px; font-family:'DM Sans',sans-serif; transition:all .2s; white-space:nowrap; }
+  .week-btn:hover { border-color:var(--accent-coral); color:var(--ink); }
+  .week-btn.active { background:var(--accent-coral); border-color:var(--accent-coral); color:white; }
+
+  /* DAY TABS */
+  .tabs { max-width:980px; margin:20px auto 0; padding:0 40px; display:flex; gap:4px; border-bottom:2px solid var(--border); overflow-x:auto; }
+  .tab { padding:9px 16px; font-size:13px; font-weight:600; cursor:pointer; border:none; background:none; color:var(--ink-light); border-bottom:3px solid transparent; margin-bottom:-2px; white-space:nowrap; transition:all .2s; font-family:'DM Sans',sans-serif; }
+  .tab:hover { color:var(--ink); }
+  .tab.active { color:var(--accent-coral); border-bottom-color:var(--accent-coral); }
+  .tab.shop-tab { color:var(--accent-gold); }
+  .tab.shop-tab.active { color:var(--accent-gold); border-bottom-color:var(--accent-gold); }
+
+  /* CONTENT */
+  .content { max-width:980px; margin:0 auto; padding:28px 40px 0; }
+  .day-panel { display:none; }
+  .day-panel.active { display:block; }
+
+  .day-header { display:flex; align-items:baseline; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
+  .day-name { font-family:'Playfair Display',serif; font-size:32px; font-weight:700; }
+  .day-note { font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--ink-light); padding:4px 12px; border:1px solid var(--border); border-radius:20px; }
+  .week-badge { font-size:11px; font-weight:700; padding:4px 12px; border-radius:20px; background:var(--accent-coral); color:white; letter-spacing:0.5px; }
+
+  .timing-bar { background:#f0ece6; border:1.5px solid var(--border); border-radius:12px; padding:12px 16px; margin-bottom:20px; font-size:12px; color:var(--ink-light); line-height:1.7; }
+  .timing-bar strong { color:var(--ink); font-weight:600; }
+  .alert-bar { background:#fff3e0; border:1.5px solid #f0c878; border-radius:12px; padding:12px 16px; margin-bottom:20px; font-size:12.5px; color:#7a5a1a; line-height:1.6; }
+  .alert-bar strong { color:#5a3a0a; }
+
+  .kids-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(255px,1fr)); gap:18px; }
+
+  .kid-card { background:var(--warm-white); border:1.5px solid var(--border); border-radius:16px; padding:22px; position:relative; overflow:hidden; transition:transform .2s, box-shadow .2s; }
+  .kid-card:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(0,0,0,0.08); }
+  .kid-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; }
+  .kid-card.rebecca::before  { background:var(--rebecca); }
+  .kid-card.santiago::before { background:var(--santiago); }
+  .kid-card.benjamin::before { background:var(--benjamin); }
+
+  .kid-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:14px; gap:8px; }
+  .kid-name { font-family:'Playfair Display',serif; font-size:19px; font-weight:700; margin-bottom:2px; }
+  .kid-meta { font-size:11.5px; color:var(--ink-light); line-height:1.5; }
+
+  .activity-badge { font-size:10.5px; font-weight:600; padding:4px 9px; border-radius:20px; text-align:center; max-width:120px; line-height:1.4; flex-shrink:0; }
+  .badge-high    { background:#fde8d0; color:#c45a1a; }
+  .badge-medium  { background:#dceef5; color:#2a5f7a; }
+  .badge-low     { background:#e4ede4; color:#3a5c3c; }
+  .badge-rest    { background:#f0ede8; color:#7a6e64; }
+  .badge-warning { background:#fff3e0; color:#c47a1a; }
+
+  .snack-section { margin-bottom:10px; }
+  .snack-label { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:7px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .snack-label.label-rebecca  { color:var(--rebecca); }
+  .snack-label.label-santiago { color:var(--santiago); }
+  .snack-label.label-benjamin { color:var(--benjamin); }
+  .time-chip { background:var(--ink); color:var(--cream); padding:2px 7px; border-radius:10px; font-size:10px; font-weight:600; text-transform:none; }
+  .time-chip.warn { background:#c47a1a; }
+
+  .snack-divider { height:1px; background:var(--border); margin:12px 0; position:relative; }
+  .snack-divider::after { content:'+ top-up'; position:absolute; top:-9px; left:50%; transform:translateX(-50%); background:var(--warm-white); padding:0 8px; font-size:10px; color:var(--ink-light); font-weight:600; letter-spacing:1px; text-transform:uppercase; }
+
+  .snack-items { list-style:none; }
+  .snack-items li { font-size:13px; padding:5px 0; border-bottom:1px solid var(--border); display:flex; align-items:flex-start; gap:8px; line-height:1.4; }
+  .snack-items li:last-child { border-bottom:none; }
+  .snack-items li::before { content:''; width:5px; height:5px; border-radius:50%; flex-shrink:0; margin-top:7px; }
+  .rebecca  .snack-items li::before { background:var(--rebecca); }
+  .santiago .snack-items li::before { background:var(--santiago); }
+  .benjamin .snack-items li::before { background:var(--benjamin); }
+
+  .snack-note { margin-top:10px; padding:9px 11px; background:rgba(0,0,0,0.03); border-radius:8px; font-size:11.5px; color:var(--ink-light); line-height:1.5; font-style:italic; }
+
+  .prep-box { margin-top:24px; padding:20px 24px; background:var(--ink); color:var(--cream); border-radius:16px; }
+  .prep-title { font-family:'Playfair Display',serif; font-size:16px; font-weight:700; margin-bottom:10px; color:var(--accent-gold); }
+  .prep-items { list-style:none; columns:2; gap:14px; }
+  .prep-items li { font-size:12.5px; padding:4px 0; color:#c8bdb4; border-bottom:1px solid rgba(255,255,255,0.07); display:flex; gap:8px; align-items:flex-start; break-inside:avoid; }
+  .prep-items li::before { content:'→'; color:var(--accent-gold); font-weight:600; flex-shrink:0; }
+  .prep-items li:last-child { border-bottom:none; }
+
+  /* SHOPPING LIST */
+  .shop-intro { font-size:13.5px; color:var(--ink-light); line-height:1.6; margin-bottom:24px; max-width:580px; }
+  .shop-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:18px; margin-bottom:24px; }
+  .shop-category { background:var(--warm-white); border:1.5px solid var(--border); border-radius:16px; padding:20px; }
+  .shop-cat-title { font-family:'Playfair Display',serif; font-size:16px; font-weight:700; margin-bottom:3px; }
+  .shop-cat-sub { font-size:10.5px; color:var(--ink-light); font-weight:600; letter-spacing:1px; text-transform:uppercase; margin-bottom:12px; }
+  .shop-items { list-style:none; }
+  .shop-items li { font-size:13px; padding:6px 0; border-bottom:1px solid var(--border); display:flex; align-items:flex-start; gap:9px; line-height:1.4; cursor:pointer; transition:opacity .2s; }
+  .shop-items li:last-child { border-bottom:none; }
+  .shop-items li.checked { opacity:.35; text-decoration:line-through; }
+  .shop-check { width:17px; height:17px; border:2px solid var(--border); border-radius:4px; flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all .15s; margin-top:1px; }
+  .shop-items li.checked .shop-check { background:var(--benjamin); border-color:var(--benjamin); }
+  .shop-check::after { content:'✓'; color:white; font-size:10px; font-weight:700; opacity:0; transition:opacity .15s; }
+  .shop-items li.checked .shop-check::after { opacity:1; }
+  .shop-qty { font-size:10.5px; font-weight:600; color:var(--ink-light); white-space:nowrap; margin-left:auto; padding-left:6px; }
+
+  .shop-note-box { background:var(--ink); color:var(--cream); border-radius:16px; padding:20px 24px; }
+  .shop-note-title { font-family:'Playfair Display',serif; font-size:16px; font-weight:700; color:var(--accent-gold); margin-bottom:10px; }
+  .shop-notes-list { list-style:none; }
+  .shop-notes-list li { font-size:12.5px; color:#c8bdb4; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.07); display:flex; gap:8px; }
+  .shop-notes-list li::before { content:'→'; color:var(--accent-gold); font-weight:600; flex-shrink:0; }
+  .shop-notes-list li:last-child { border-bottom:none; }
+  .reset-btn { margin-top:14px; background:none; border:1.5px solid rgba(255,255,255,0.2); color:#a89e94; padding:6px 14px; border-radius:20px; font-size:12px; font-family:'DM Sans',sans-serif; cursor:pointer; font-weight:600; transition:all .2s; }
+  .reset-btn:hover { background:rgba(255,255,255,0.08); color:var(--cream); }
+
+  @media(max-width:640px) {
+    .header { padding:30px 20px 28px; }
+    .week-selector { padding:0 20px; }
+    .tabs { padding:0 16px; }
+    .content { padding:20px 20px 0; }
+    .prep-items { columns:1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-label">Family Nutrition Plan</div>
+    <h1>Monthly Snack<br>Planner</h1>
+    <p class="header-sub">4-week rotation — mostly familiar with variety built in. Dinner together at 8pm every night.</p>
+    <div class="kid-pills">
+      <div class="kid-pill"><div class="kid-pill-dot" style="background:var(--rebecca)"></div>Rebecca, 10 · Swimmer · Home 4pm</div>
+      <div class="kid-pill"><div class="kid-pill-dot" style="background:var(--santiago)"></div>Santiago, 14 · Rugby & Tennis · Home 3pm or 5pm</div>
+      <div class="kid-pill"><div class="kid-pill-dot" style="background:var(--benjamin)"></div>Benjamin, 13 · Chess · Home 4pm</div>
+    </div>
+    <div class="allergy-note">⚠️ Santiago: no coconut &nbsp;|&nbsp; Benjamin: no eggs</div>
+  </div>
+</div>
+
+<div class="week-selector">
+  <span class="week-label">Week</span>
+  <button class="week-btn active" onclick="setWeek(0,this)">Week 1</button>
+  <button class="week-btn" onclick="setWeek(1,this)">Week 2</button>
+  <button class="week-btn" onclick="setWeek(2,this)">Week 3</button>
+  <button class="week-btn" onclick="setWeek(3,this)">Week 4</button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="setDay('mon',this)">Monday</button>
+  <button class="tab" onclick="setDay('tue',this)">Tuesday</button>
+  <button class="tab" onclick="setDay('wed',this)">Wednesday</button>
+  <button class="tab" onclick="setDay('thu',this)">Thursday</button>
+  <button class="tab" onclick="setDay('fri',this)">Friday</button>
+  <button class="tab" onclick="setDay('sat',this)">Saturday</button>
+  <button class="tab shop-tab" onclick="setDay('shop',this)">🛒 Shopping List</button>
+</div>
+
+<div class="content" id="main-content">
+  <!-- Rendered by JS -->
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const activities = {
+  rebecca: {
+    mon: { badge:"⚠️ Spanish 4:30 + Swim 6:30", type:"warning", note:"Only 30 min after school before Spanish — tiny snack only. Chocolate milk packed in swim bag for straight after pool." },
+    tue: { badge:"🏊 Swim 7:15pm", type:"high", note:"3 hrs before pool — her best window all week. Can eat a proper snack here." },
+    wed: { badge:"🏊 Swim 6:30pm", type:"high", note:"2.5 hrs to digest. Good pre-swim snack, nothing too heavy or fatty." },
+    thu: { badge:"🎹 Piano · No swim", type:"rest", note:"No swim today — lightest snack of her week, no timing pressure at all." },
+    fri: { badge:"😊 Free day", type:"rest", note:"No activities. Most relaxed snack day. Friday treat!" },
+    sat: { badge:"🏊 Swim 10am", type:"high", note:"Morning swim — light snack ~8:30am, then chocolate milk + yogurt straight after." },
+  },
+  santiago: {
+    mon: { badge:"🎾 Tennis · Home 5pm", type:"medium", note:"Tennis already done when he arrives home. 6.5 hrs since lunch — eat a proper recovery snack." },
+    tue: { badge:"🏉 Rugby 6–7:30pm", type:"high", note:"Two snacks: real meal at 3pm, light top-up at 5pm. No coconut." },
+    wed: { badge:"🎾 Tennis · Home 5pm", type:"medium", note:"Same pattern as Monday — post-tennis recovery at 5pm." },
+    thu: { badge:"🏉 Rugby 6–7:30pm", type:"high", note:"Two snacks again. Vary from Tuesday to avoid monotony. No coconut." },
+    fri: { badge:"🎾 Tennis + 🇪🇸 Spanish 6:30", type:"medium", note:"Spanish 6:30–8pm then straight to dinner. 5pm snack must carry him all the way through." },
+    sat: { badge:"😴 Full rest day", type:"rest", note:"Five days of sport done. No rules — let him listen to his body." },
+  },
+  benjamin: {
+    mon: { badge:"♟️ Chess training", type:"low", note:"Brain fuel priority. Steady blood sugar, no sugar spikes before training." },
+    tue: { badge:"♟️ Lighter chess + 🇪🇸 Spanish 6pm", type:"low", note:"Lighter training day + Spanish in the evening. Relaxed snack, no pressure." },
+    wed: { badge:"♟️ Chess training", type:"low", note:"Full chess training. Focus foods — walnuts, yogurt, slow-release carbs." },
+    thu: { badge:"♟️ Chess training", type:"low", note:"Chess training. Consistent brain-friendly snack." },
+    fri: { badge:"😊 Full rest day", type:"rest", note:"No chess, no Spanish. Free afternoon. Friday treat!" },
+    sat: { badge:"♟️ Chess training", type:"low", note:"Chess day — same brain-fuel logic regardless of day of week." },
+  },
+};
+
+const timingBars = {
+  mon: "📍 <strong>Rebecca</strong> home 4pm · Spanish 4:30–6pm · swim 6:30pm &nbsp;|&nbsp; <strong>Santiago</strong> home 5pm, tennis done · no evening activity &nbsp;|&nbsp; <strong>Benjamin</strong> home 4pm · chess training",
+  tue: "📍 <strong>Rebecca</strong> home 4pm · swim 7:15pm (3 hrs — best window) &nbsp;|&nbsp; <strong>Santiago</strong> home 3pm · rugby 6–7:30pm (two snacks) &nbsp;|&nbsp; <strong>Benjamin</strong> home 4pm · lighter chess + Spanish 6pm",
+  wed: "📍 <strong>Rebecca</strong> home 4pm · swim 6:30pm (2.5 hrs) &nbsp;|&nbsp; <strong>Santiago</strong> home 5pm, tennis done · no evening activity &nbsp;|&nbsp; <strong>Benjamin</strong> home 4pm · chess training",
+  thu: "📍 <strong>Rebecca</strong> home 4pm · piano + no swim &nbsp;|&nbsp; <strong>Santiago</strong> home 3pm · rugby 6–7:30pm (two snacks) &nbsp;|&nbsp; <strong>Benjamin</strong> home 4pm · chess training",
+  fri: "📍 <strong>Rebecca</strong> home 4pm · free afternoon &nbsp;|&nbsp; <strong>Santiago</strong> home 5pm, tennis done · Spanish 6:30–8pm &nbsp;|&nbsp; <strong>Benjamin</strong> home 4pm · full rest day",
+  sat: "📍 <strong>Rebecca</strong> swim 10am — light before, recovery after &nbsp;|&nbsp; <strong>Santiago</strong> full rest day &nbsp;|&nbsp; <strong>Benjamin</strong> chess training",
+};
+
+const dayNotes = {
+  mon:"Tight timing for Rebecca", tue:"Biggest fuel day", wed:"Mid-week, all active",
+  thu:"Santiago's 2nd rugby day", fri:"Treat day — end of week", sat:"Morning swim day",
+};
+
+const snacks = {
+  rebecca: {
+    mon:[
+      {items:["Banana + 4–5 crackers","Water only"], topup:["Chocolate milk in swim bag (drink right after pool)"]},
+      {items:["Banana + 4–5 crackers","Water only"], topup:["Chocolate milk in swim bag (drink right after pool)"]},
+      {items:["Banana + small Larabar","Water only"], topup:["Chocolate milk in swim bag (drink right after pool)"]},
+      {items:["Banana + 4–5 crackers","Water only"], topup:["Chocolate milk in swim bag (drink right after pool)"]},
+    ],
+    tue:[
+      {items:["PB on rice cakes ×2","Banana + string cheese","Water"]},
+      {items:["Greek yogurt + granola + banana","Handful of crackers","Water"]},
+      {items:["Whole grain toast + peanut butter","Apple slices + string cheese","Water"]},
+      {items:["Rice cakes + almond butter","Grapes + string cheese","Water"]},
+    ],
+    wed:[
+      {items:["Greek yogurt + honey + banana","Handful of whole grain crackers","Water"]},
+      {items:["PB on rice cakes ×2","Orange + string cheese","Water"]},
+      {items:["Whole grain crackers + peanut butter","Banana","Water"]},
+      {items:["Greek yogurt + granola + blueberries","Handful of crackers","Water"]},
+    ],
+    thu:[
+      {items:["Greek yogurt + honey + blueberries","Handful of crackers"]},
+      {items:["Apple slices + peanut butter","String cheese"]},
+      {items:["Greek yogurt + granola + strawberries","Rice cake"]},
+      {items:["Whole grain crackers + hummus","Grapes"]},
+    ],
+    fri:[
+      {items:["Apple slices + peanut butter","String cheese","Milk chocolate squares or gummies 🍫"]},
+      {items:["Rice cakes + almond butter","Orange","Milk chocolate squares or gummies 🍫"]},
+      {items:["Greek yogurt + granola + berries","Milk chocolate squares or gummies 🍫"]},
+      {items:["Whole grain crackers + peanut butter","Banana","Milk chocolate squares or gummies 🍫"]},
+    ],
+    sat:[
+      {items:["Banana + small handful crackers (~8:30am)","Water"], topup:["Chocolate milk right after swim","Greek yogurt + granola within 30 min"]},
+      {items:["Rice cake + PB (~8:30am)","Water"], topup:["Chocolate milk right after swim","Banana + string cheese within 30 min"]},
+      {items:["Banana + crackers (~8:30am)","Water"], topup:["Chocolate milk right after swim","Greek yogurt + honey + blueberries"]},
+      {items:["Small Larabar (~8:30am)","Water"], topup:["Chocolate milk right after swim","Greek yogurt + granola + banana"]},
+    ],
+  },
+  santiago: {
+    mon:[
+      {items:["2 hard-boiled eggs + whole grain toast","Apple","Glass of milk"]},
+      {items:["Turkey & cheese roll-ups (2–3)","Whole grain crackers","Orange + yogurt"]},
+      {items:["Peanut butter + whole grain toast","Banana","Glass of milk"]},
+      {items:["Cottage cheese + fruit","Whole grain crackers","String cheese"]},
+    ],
+    tue:[
+      {items:["Turkey & cheese roll-ups (3–4)","Whole grain crackers + PB","Banana + glass of milk"], topup:["Banana or apple at ~5pm"]},
+      {items:["2 hard-boiled eggs + whole grain toast","Apple + peanut butter","Glass of milk"], topup:["Larabar at ~5pm (no coconut)"]},
+      {items:["Turkey & cheese roll-ups (3–4)","Banana + whole grain crackers","Yogurt"], topup:["Apple or banana at ~5pm"]},
+      {items:["PB toast ×2 slices","Banana + glass of milk","String cheese"], topup:["Larabar or apple at ~5pm (no coconut)"]},
+    ],
+    wed:[
+      {items:["Turkey & cheese roll-ups (2–3)","Whole grain crackers + orange","String cheese"]},
+      {items:["2 hard-boiled eggs + whole grain crackers","Apple + peanut butter","Yogurt"]},
+      {items:["Cottage cheese + fruit + crackers","Glass of milk"]},
+      {items:["Turkey & cheese roll-ups (2–3)","Banana","Whole grain crackers + hummus"]},
+    ],
+    thu:[
+      {items:["2 hard-boiled eggs + whole grain toast","Banana + PB","Glass of milk"], topup:["Apple or Larabar at ~5pm (no coconut)"]},
+      {items:["Turkey & cheese roll-ups (3–4)","Whole grain crackers","Orange + yogurt"], topup:["Banana at ~5pm"]},
+      {items:["PB toast ×2 slices","Apple + string cheese","Glass of milk"], topup:["Larabar or banana at ~5pm (no coconut)"]},
+      {items:["2 hard-boiled eggs + whole grain crackers","Banana + PB","Yogurt"], topup:["Apple or banana at ~5pm"]},
+    ],
+    fri:[
+      {items:["Greek yogurt + granola + fruit","Hard-boiled egg","Milk chocolate squares or gummies 🍫"]},
+      {items:["Turkey & cheese roll-ups (2)","Whole grain crackers + apple","Milk chocolate squares or gummies 🍫"]},
+      {items:["Peanut butter + rice cakes","Banana + string cheese","Milk chocolate squares or gummies 🍫"]},
+      {items:["Greek yogurt + granola + blueberries","Larabar (no coconut)","Milk chocolate squares or gummies 🍫"]},
+    ],
+    sat:[
+      {items:["Eggs or avocado toast if someone's cooking","Fruit + yogurt","Free pick — rest day"]},
+      {items:["Greek yogurt + granola + banana","Free pick from shelf"]},
+      {items:["Fruit + string cheese","Larabar if hungry (no coconut)"]},
+      {items:["Cottage cheese + fruit","Whole grain crackers — free choice day"]},
+    ],
+  },
+  benjamin: {
+    mon:[
+      {items:["Walnuts + milk choc squares","Apple or blueberries","Greek yogurt"]},
+      {items:["Almond butter + whole grain crackers","Banana","String cheese"]},
+      {items:["Walnuts + milk choc squares","Orange","Greek yogurt + honey"]},
+      {items:["Peanut butter + rice cakes","Grapes","Small handful mixed nuts"]},
+    ],
+    tue:[
+      {items:["Whole grain crackers + almond butter","Banana","String cheese"]},
+      {items:["Hummus + pita triangles","Apple","Small handful nuts"]},
+      {items:["Greek yogurt + granola + banana","Walnuts"]},
+      {items:["Whole grain crackers + peanut butter","Orange","String cheese"]},
+    ],
+    wed:[
+      {items:["Hummus + whole grain pita","Baby carrots + cucumber","Small piece of cheese"]},
+      {items:["Walnuts + milk choc squares","Blueberries","Greek yogurt"]},
+      {items:["Almond butter + whole grain crackers","Apple slices","String cheese"]},
+      {items:["Hummus + pita + veggies","Orange","Greek yogurt"]},
+    ],
+    thu:[
+      {items:["Greek yogurt + granola + banana","Walnuts"]},
+      {items:["Whole grain crackers + almond butter","Apple","String cheese"]},
+      {items:["Hummus + pita + baby carrots","Small piece of cheese"]},
+      {items:["Walnuts + milk choc squares","Grapes","Greek yogurt + honey"]},
+    ],
+    fri:[
+      {items:["Whole grain crackers + hummus","Orange or grapes","Milk chocolate squares or gummies 🍫"]},
+      {items:["Apple slices + peanut butter","String cheese","Milk chocolate squares or gummies 🍫"]},
+      {items:["Rice cakes + almond butter","Banana","Milk chocolate squares or gummies 🍫"]},
+      {items:["Greek yogurt + granola + berries","Milk chocolate squares or gummies 🍫"]},
+    ],
+    sat:[
+      {items:["Walnuts + milk choc squares + orange"]},
+      {items:["Almond butter + whole grain crackers","Apple","Greek yogurt"]},
+      {items:["Walnuts + milk choc squares","Blueberries","String cheese"]},
+      {items:["Hummus + pita + veggies","Small piece of cheese","Banana"]},
+    ],
+  },
+};
+
+const prepNotes = {
+  mon:[
+    ["Banana + crackers ready for Rebecca at 4pm sharp","Pack chocolate milk in her swim bag before Spanish","Walnuts + choc + fruit for Benjamin (4pm)","Peel eggs + toast + milk ready for Santiago (5pm)"],
+    ["Same as W1 — banana + crackers for Rebecca at 4pm","Chocolate milk packed in swim bag","Set out crackers + almond butter for Benjamin","Roll-ups + crackers + fruit ready for Santiago (5pm)"],
+    ["Banana + Larabar for Rebecca — she grabs at 4pm","Chocolate milk in swim bag","Walnuts + choc + orange for Benjamin (4pm)","PB toast + banana + milk ready for Santiago (5pm)"],
+    ["Banana + crackers for Rebecca at 4pm","Chocolate milk in swim bag","PB rice cakes + grapes for Benjamin (4pm)","Cottage cheese + fruit + crackers ready for Santiago (5pm)"],
+  ],
+  tue:[
+    ["Rice cakes + PB + banana + string cheese for Rebecca (4pm)","Roll-ups + crackers + PB + milk for Santiago (3pm)","Leave banana on counter — Santiago grabs at 5pm","Crackers + almond butter + banana for Benjamin (4pm)"],
+    ["Yogurt + granola + banana + crackers for Rebecca (4pm)","Peel eggs + toast + apple + milk for Santiago (3pm)","Leave Larabar on counter for Santiago 5pm top-up","Hummus + pita + apple + nuts for Benjamin (4pm)"],
+    ["Toast + PB + apple + string cheese for Rebecca (4pm)","Roll-ups + banana + crackers + yogurt for Santiago (3pm)","Leave apple on counter for Santiago 5pm top-up","Yogurt + granola + banana + walnuts for Benjamin (4pm)"],
+    ["Rice cakes + almond butter + grapes + cheese for Rebecca (4pm)","PB toast × 2 + banana + milk for Santiago (3pm)","Leave Larabar on counter for Santiago 5pm top-up","Crackers + PB + orange + string cheese for Benjamin (4pm)"],
+  ],
+  wed:[
+    ["Yogurt + honey + banana + crackers for Rebecca (4pm)","Hummus + pita + veggies + cheese for Benjamin (4pm)","Roll-ups + crackers + orange for Santiago (5pm — leave ready)"],
+    ["Rice cakes + PB + orange + string cheese for Rebecca (4pm)","Walnuts + choc + blueberries + yogurt for Benjamin (4pm)","Peel eggs + crackers + apple + yogurt for Santiago (5pm — leave ready)"],
+    ["Crackers + PB + banana for Rebecca (4pm)","Crackers + almond butter + apple + string cheese for Benjamin (4pm)","Cottage cheese + fruit + crackers for Santiago (5pm — leave ready)"],
+    ["Yogurt + granola + blueberries + crackers for Rebecca (4pm)","Hummus + pita + veggies + yogurt for Benjamin (4pm)","Roll-ups + banana + hummus for Santiago (5pm — leave ready)"],
+  ],
+  thu:[
+    ["Yogurt + toppings for Rebecca + Benjamin together","Peel 2 eggs + toast + banana + PB for Santiago (3pm)","Leave apple/Larabar on counter for Santiago 5pm top-up"],
+    ["Apple + PB for Rebecca · Crackers + almond butter for Benjamin","Roll-ups + crackers + orange + yogurt for Santiago (3pm)","Leave banana on counter for Santiago 5pm top-up"],
+    ["Yogurt + granola + strawberries for Rebecca · Hummus + pita for Benjamin","PB toast × 2 + apple + milk for Santiago (3pm)","Leave Larabar on counter for Santiago 5pm top-up"],
+    ["Crackers + hummus for Rebecca · Yogurt + honey for Benjamin","Peel 2 eggs + crackers + banana for Santiago (3pm)","Leave apple on counter for Santiago 5pm top-up"],
+  ],
+  fri:[
+    ["Apple slices + PB + choc for Rebecca — grab and go","Crackers + hummus + fruit + treat for Benjamin — grab and go","Yogurt + granola + egg + treat for Santiago (5pm)","🛒 Restock snack basket tonight!"],
+    ["Rice cakes + almond butter + treat for Rebecca","Apple + string cheese + treat for Benjamin","Roll-ups + crackers + apple + treat for Santiago (5pm)","🛒 Restock snack basket tonight!"],
+    ["Yogurt + granola + berries + treat for Rebecca","Rice cakes + almond butter + banana + treat for Benjamin","PB rice cakes + banana + string cheese + treat for Santiago (5pm)","🛒 Restock snack basket tonight!"],
+    ["Crackers + PB + banana + treat for Rebecca","Yogurt + granola + berries + treat for Benjamin","Yogurt + granola + Larabar + treat for Santiago (5pm)","🛒 Restock snack basket tonight!"],
+  ],
+  sat:[
+    ["Banana + crackers for Rebecca before swim (8:30am)","Chocolate milk + yogurt + granola ready for Rebecca after swim","Walnuts + choc + orange for Benjamin before training","Santiago — free choice from fridge shelf","🥚 Boil 8–10 eggs for the week ahead"],
+    ["Rice cake + PB for Rebecca before swim","Choc milk + banana + string cheese ready for after","Crackers + almond butter + apple + yogurt for Benjamin","Santiago — free choice","🥚 Boil eggs + wash + portion fruit for the week"],
+    ["Banana + crackers for Rebecca before swim","Choc milk + yogurt + honey + blueberries after","Walnuts + choc + blueberries + string cheese for Benjamin","Santiago — Larabar or fruit from shelf","🥚 Boil eggs + portion nuts into cups"],
+    ["Larabar for Rebecca before swim","Choc milk + yogurt + granola + banana after","Hummus + pita + veggies + cheese for Benjamin","Santiago — cottage cheese or yogurt","🥚 Boil eggs + restock all pantry items"],
+  ],
+};
+
+const shopping = [
+  {
+    label:"Week 1",
+    fresh:["Bananas × 2 bunches","Apples × 6","Oranges × 4","Blueberries × 1 pint","Grapes × 1 bag","Baby carrots × 1 bag","Cucumber × 1","Lemon × 1"],
+    dairy:["Greek yogurt × 8–10 cups","String cheese × 1 pack (12)","Eggs × 1 dozen","Chocolate milk cartons × 4–5","Milk × as needed","Cottage cheese × 1 tub"],
+    pantry:["Whole grain crackers × 1 box","Rice cakes × 1 pack","Whole grain pita × 1 pack","Whole grain bread × 1 loaf","Granola × 1 bag","Honey × 1 jar"],
+    nuts:["Walnuts × 1 bag","Mixed nuts × 1 bag","Peanut butter × 1 jar","Almond butter × 1 jar"],
+    treats:["Larabars × 6–8 mixed (no coconut for Santiago)","Milk chocolate bar × 2","Gummy bears × 1 bag"],
+    fridge:["Deli turkey sliced × 200g","Sliced cheese × 1 pack","Hummus × 2 tubs"],
+  },
+  {
+    label:"Week 2",
+    fresh:["Bananas × 2 bunches","Apples × 6","Oranges × 5","Strawberries × 1 punnet","Grapes × 1 bag","Baby carrots × 1 bag","Cucumber × 1"],
+    dairy:["Greek yogurt × 8–10 cups","String cheese × 1 pack (12)","Eggs × 1 dozen","Chocolate milk cartons × 4–5","Milk × as needed","Cottage cheese × 1 tub"],
+    pantry:["Whole grain crackers × 1 box","Whole grain pita × 1 pack","Whole grain bread × 1 loaf","Granola × top up if needed","Rice cakes × top up"],
+    nuts:["Peanut butter × top up","Almond butter × top up","Walnuts × top up","Mixed nuts × top up"],
+    treats:["Larabars × 6–8 mixed (no coconut for Santiago)","Milk chocolate bar × 2","Gummy bears × top up"],
+    fridge:["Deli turkey sliced × 200g","Sliced cheese × 1 pack","Hummus × 2 tubs"],
+  },
+  {
+    label:"Week 3",
+    fresh:["Bananas × 2 bunches","Apples × 5","Oranges × 4","Blueberries × 1 pint","Grapes × 1 bag","Baby carrots × 1 bag","Cucumber × 1"],
+    dairy:["Greek yogurt × 8–10 cups","String cheese × 1 pack (12)","Eggs × 1 dozen","Chocolate milk cartons × 4–5","Milk × as needed"],
+    pantry:["Whole grain crackers × 1 box","Whole grain pita × 1 pack","Whole grain bread × 1 loaf","Granola × top up","Rice cakes × top up","Honey × top up"],
+    nuts:["Walnuts × top up","Mixed nuts × 1 bag","Peanut butter × top up","Almond butter × top up"],
+    treats:["Larabars × 6–8 mixed (no coconut for Santiago)","Milk chocolate bar × 2","Gummy bears × top up"],
+    fridge:["Deli turkey sliced × 250g","Sliced cheese × 1 pack","Hummus × 2 tubs","Cottage cheese × 1 tub"],
+  },
+  {
+    label:"Week 4",
+    fresh:["Bananas × 2 bunches","Apples × 6","Oranges × 4","Blueberries × 1 pint","Grapes × 1 bag","Baby carrots × 1 bag"],
+    dairy:["Greek yogurt × 8–10 cups","String cheese × 1 pack (12)","Eggs × 1 dozen","Chocolate milk cartons × 4–5","Milk × as needed"],
+    pantry:["Whole grain crackers × 1 box","Rice cakes × 1 pack","Whole grain pita × 1 pack","Whole grain bread × 1 loaf","Granola × 1 bag"],
+    nuts:["Walnuts × top up","Peanut butter × 1 jar","Almond butter × top up"],
+    treats:["Larabars × 6–8 mixed (no coconut for Santiago)","Milk chocolate bar × 2","Gummy bears × 1 bag"],
+    fridge:["Deli turkey sliced × 200g","Sliced cheese × 1 pack","Hummus × 2 tubs"],
+  },
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let currentWeek = 0;
+let currentDay  = 'mon';
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function badgeClass(type) {
+  return {high:'badge-high',medium:'badge-medium',low:'badge-low',rest:'badge-rest',warning:'badge-warning'}[type]||'badge-rest';
+}
+
+function renderSnackItems(items, kid) {
+  return items.map(i => `<li>${i}</li>`).join('');
+}
+
+function renderKidCard(kid, kidLabel, w, day) {
+  const act  = activities[kid][day];
+  const data = snacks[kid][day][w];
+  const hasTopup = data.topup && data.topup.length > 0;
+  const isRugby = act.type === 'high' && (day==='tue'||day==='thu') && kid==='santiago';
+  const isMon   = day==='mon' && kid==='rebecca';
+  const isSat   = day==='sat' && kid==='rebecca';
+  const showTopupDivider = hasTopup && (isRugby || isMon || isSat);
+
+  const timeLabel = {
+    rebecca:  { mon:'4:00–4:25pm', tue:'4:00pm', wed:'4:00pm', thu:'4:00pm', fri:'4:00pm', sat:'~8:30am' },
+    santiago: { mon:'5:00pm', tue:'3:00pm', wed:'5:00pm', thu:'3:00pm', fri:'5:00pm', sat:'Whenever hungry' },
+    benjamin: { mon:'4:00pm', tue:'4:00pm', wed:'4:00pm', thu:'4:00pm', fri:'4:00pm', sat:'Before training' },
+  }[kid][day];
+
+  const chipText = {
+    rebecca:  { mon:'very light only', tue:'pre-swim fuel', wed:'pre-swim fuel', thu:'relaxed day', fri:'Friday treat', sat:'light pre-swim' },
+    santiago: { mon:'post-tennis recovery', tue:'main fuel', wed:'post-tennis recovery', thu:'main fuel', fri:'carries through Spanish', sat:'free choice' },
+    benjamin: { mon:'brain fuel', tue:'relaxed day', wed:'brain fuel', thu:'brain fuel', fri:'Friday treat', sat:'brain fuel' },
+  }[kid][day];
+
+  const topupLabel = (isRugby) ? '~5:00pm' : (isSat ? 'After swim ~11:15am' : 'After swim');
+
+  return `
+  <div class="kid-card ${kid}">
+    <div class="kid-header">
+      <div>
+        <div class="kid-name">${kidLabel.name}</div>
+        <div class="kid-meta">${kidLabel.meta[day]}</div>
+      </div>
+      <div class="activity-badge ${badgeClass(act.type)}">${act.badge}</div>
+    </div>
+    <div class="snack-section">
+      <div class="snack-label label-${kid}">${timeLabel} <span class="time-chip${isMon&&kid==='rebecca'?' warn':''}">${chipText}</span></div>
+      <ul class="snack-items">${renderSnackItems(data.items, kid)}</ul>
+    </div>
+    ${showTopupDivider ? `
+    <div class="snack-divider"></div>
+    <div class="snack-section">
+      <div class="snack-label label-${kid}">${topupLabel} <span class="time-chip">light top-up</span></div>
+      <ul class="snack-items">${renderSnackItems(data.topup, kid)}</ul>
+    </div>` : ''}
+    <div class="snack-note">${act.note}</div>
+  </div>`;
+}
+
+const kidMeta = {
+  rebecca:  { name:'Rebecca',  meta:{ mon:'Age 10 · Home 4pm · Spanish 4:30 · Swim 6:30pm', tue:'Age 10 · Home 4pm · Swim 7:15pm', wed:'Age 10 · Home 4pm · Swim 6:30pm', thu:'Age 10 · Home 4pm · Piano + no swim', fri:'Age 10 · Home 4pm · Free afternoon', sat:'Age 10 · Swim 10am' } },
+  santiago: { name:'Santiago', meta:{ mon:'Age 14 · Home 5pm · Tennis done', tue:'Age 14 · Home 3pm · Rugby 6–7:30pm', wed:'Age 14 · Home 5pm · Tennis done', thu:'Age 14 · Home 3pm · Rugby 6–7:30pm', fri:'Age 14 · Home 5pm · Spanish 6:30pm', sat:'Age 14 · Full rest day' } },
+  benjamin: { name:'Benjamin', meta:{ mon:'Age 13 · Home 4pm · Chess training', tue:'Age 13 · Home 4pm · Lighter chess + Spanish 6pm', wed:'Age 13 · Home 4pm · Chess training', thu:'Age 13 · Home 4pm · Chess training', fri:'Age 13 · Home 4pm · Rest day', sat:'Age 13 · Chess training' } },
+};
+
+function renderDay(w, day) {
+  const isAlert = day==='mon';
+  const alertHtml = isAlert ? `<div class="alert-bar">⚠️ <strong>Rebecca's Monday is tight:</strong> Home 4pm → Spanish 4:30–6pm → Swim 6:30pm. Banana + crackers only before Spanish. Chocolate milk packed in her swim bag for right after the pool.</div>` : '';
+
+  const prepList = prepNotes[day][w].map(n=>`<li>${n}</li>`).join('');
+
+  return `
+    <div class="day-header">
+      <div class="day-name">${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][['mon','tue','wed','thu','fri','sat'].indexOf(day)]}</div>
+      <div class="day-note">${dayNotes[day]}</div>
+      <div class="week-badge">Week ${w+1}</div>
+    </div>
+    ${alertHtml}
+    <div class="timing-bar">${timingBars[day]}</div>
+    <div class="kids-grid">
+      ${renderKidCard('rebecca', kidMeta.rebecca, w, day)}
+      ${renderKidCard('santiago', kidMeta.santiago, w, day)}
+      ${renderKidCard('benjamin', kidMeta.benjamin, w, day)}
+    </div>
+    <div class="prep-box">
+      <div class="prep-title">⏱ ${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][['mon','tue','wed','thu','fri','sat'].indexOf(day)]} Setup — Week ${w+1}</div>
+      <ul class="prep-items">${prepList}</ul>
+    </div>`;
+}
+
+function renderShopping(w) {
+  const s = shopping[w];
+  const cats = [
+    { title:'🌿 Fresh Fruit & Veg', sub:'Buy fresh, portion Sunday', items:s.fresh },
+    { title:'🥛 Dairy & Eggs',      sub:'Fridge shelf staples',       items:s.dairy },
+    { title:'🥖 Pantry & Carbs',    sub:'Counter basket staples',     items:s.pantry },
+    { title:'🥜 Nuts & Nut Butters',sub:'Counter basket + fridge',    items:s.nuts },
+    { title:'🍫 Treats & Bars',     sub:'Friday treat basket',        items:s.treats },
+    { title:'🫙 Fridge Extras',     sub:'Dips, deli, spreads',        items:s.fridge },
+  ];
+  const catsHtml = cats.map(c=>`
+    <div class="shop-category">
+      <div class="shop-cat-title">${c.title}</div>
+      <div class="shop-cat-sub">${c.sub}</div>
+      <ul class="shop-items">
+        ${c.items.map(i=>`<li onclick="this.classList.toggle('checked')"><div class="shop-check"></div><span>${i}</span></li>`).join('')}
+      </ul>
+    </div>`).join('');
+
+  return `
+    <div class="day-header">
+      <div class="day-name">Shopping List</div>
+      <div class="day-note">Weekly restock</div>
+      <div class="week-badge">Week ${w+1}</div>
+    </div>
+    <p class="shop-intro">Everything needed for <strong>${s.label}</strong>. Tap any item to check it off as you shop. Items marked "top up" only need replenishing if running low.</p>
+    <div class="shop-grid">${catsHtml}</div>
+    <div class="shop-note-box">
+      <div class="shop-note-title">💡 Standing reminders</div>
+      <ul class="shop-notes-list">
+        <li>Santiago: check all Larabar flavors — no coconut (avoid Coconut Cream Pie)</li>
+        <li>Benjamin: no eggs — his snacks are egg-free throughout</li>
+        <li>Chocolate milk: small individual cartons work best for Rebecca's swim bag</li>
+        <li>Deli turkey goes fast (Santiago roll-ups Tue + Wed + Thu) — check mid-week</li>
+        <li>Walnuts last 2–3 weeks — buy in bulk, store in airtight container</li>
+        <li>Larabars: buy variety mix first, then bulk order the flavors they like</li>
+      </ul>
+      <button class="reset-btn" onclick="resetChecks()">↺ Reset checklist</button>
+    </div>`;
+}
+
+function render() {
+  const el = document.getElementById('main-content');
+  if (currentDay === 'shop') {
+    el.innerHTML = renderShopping(currentWeek);
+  } else {
+    el.innerHTML = renderDay(currentWeek, currentDay);
+  }
+}
+
+function setWeek(w, btn) {
+  currentWeek = w;
+  document.querySelectorAll('.week-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function setDay(day, btn) {
+  currentDay = day;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function resetChecks() {
+  document.querySelectorAll('.shop-items li').forEach(li=>li.classList.remove('checked'));
+}
+
+// Initial render
+render();
+</script>
+</body>
+</html>
